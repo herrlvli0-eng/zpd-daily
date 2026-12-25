@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ZPD 每日认知拓展 · 交互阅读馆</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7f9;
+    --sidebar-bg: #ffffff;
+    --card-bg: #ffffff;
+    --surface: #f1f4f9;
+    --border: #e5e8ef;
+    --text: #111827;
+    --text-soft: #374151;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --accent-border: #bfdbfe;
+    --green: #15803d;
+    --green-soft: #f0fdf4;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --red: #b91c1c;
+    --red-soft: #fef2f2;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.04);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0b1120;
+    --sidebar-bg: #111827;
+    --card-bg: #131c31;
+    --surface: #1b253b;
+    --border: #263248;
+    --text: #f3f4f6;
+    --text-soft: #d1d5db;
+    --muted: #94a3b8;
+    --accent: #60a5fa;
+    --accent-soft: rgba(59, 130, 246, 0.14);
+    --accent-border: rgba(96, 165, 250, 0.35);
+    --green: #4ade80;
+    --green-soft: rgba(34, 197, 94, 0.12);
+    --amber: #fbbf24;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --red: #f87171;
+    --red-soft: rgba(239, 68, 68, 0.14);
+    --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1120;
+      --sidebar-bg: #111827;
+      --card-bg: #131c31;
+      --surface: #1b253b;
+      --border: #263248;
+      --text: #f3f4f6;
+      --text-soft: #d1d5db;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-border: rgba(96, 165, 250, 0.35);
+      --green: #4ade80;
+      --green-soft: rgba(34, 197, 94, 0.12);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 320px;
+    flex-shrink: 0;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .brand {
+    padding: 20px 18px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand h1 {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-sub {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .stats-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-soft);
+    border: 1px solid var(--border);
+  }
+  .pill.accent {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-border);
+  }
+  .pill.green {
+    background: var(--green-soft);
+    color: var(--green);
+    border-color: transparent;
+  }
+  .pill.amber {
+    background: var(--amber-soft);
+    color: var(--amber);
+    border-color: transparent;
+  }
+
+  .filters {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .search-input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+  }
+  .search-input:focus {
+    border-color: var(--accent);
+  }
+  .domain-chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .domain-chip {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 11.5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .domain-chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .archive-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .archive-item {
+    text-align: left;
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    padding: 11px 12px;
+    border-radius: 11px;
+    cursor: pointer;
+    color: var(--text);
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .archive-item:hover {
+    background: var(--surface);
+  }
+  .archive-item.active {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+  }
+  .item-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .item-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin: 0 0 6px;
+  }
+  .item-tags {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  /* Main Reader */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+  }
+  .topbar {
+    height: 54px;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--sidebar-bg);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .topbar-left, .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn:hover { background: var(--surface); }
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn.primary:hover { opacity: 0.92; }
+  .mobile-menu-btn { display: none; }
+
+  .reader-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px 24px 80px;
+  }
+  .article-shell {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .hero-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px 30px;
+    box-shadow: var(--shadow);
+  }
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .hero-title {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.3;
+    margin: 0 0 10px;
+    letter-spacing: -0.02em;
+  }
+  .hero-subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    margin: 0 0 16px;
+    line-height: 1.6;
+  }
+  .hero-summary {
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: var(--text-soft);
+    line-height: 1.7;
+  }
+
+  /* Interactive Lab */
+  .lab-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .lab-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+  }
+  .lab-title {
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lab-iframe {
+    width: 100%;
+    border: 0;
+    display: block;
+    background: transparent;
+  }
+
+  /* Article Prose */
+  .prose-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 30px 34px;
+    box-shadow: var(--shadow);
+  }
+  .prose {
+    max-width: 68ch;
+    margin: 0 auto;
+    font-size: 16px;
+    line-height: 1.88;
+    color: var(--text-soft);
+  }
+  .prose h2 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 28px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .prose h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 22px 0 10px;
+  }
+  .prose p { margin: 0 0 16px; }
+  .prose strong { color: var(--text); font-weight: 700; }
+  .prose ul { margin: 0 0 16px; padding-left: 22px; }
+  .prose li { margin-bottom: 8px; }
+  .prose blockquote {
+    margin: 18px 0;
+    padding: 12px 16px;
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    border-radius: 0 10px 10px 0;
+    color: var(--text);
+  }
+  .prose code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9em;
+    background: var(--surface);
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+
+  /* Terms & Sources */
+  .section-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px 28px;
+    box-shadow: var(--shadow);
+  }
+  .section-heading {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .terms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .term-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .term-zh { font-size: 14.5px; font-weight: 700; color: var(--text); }
+  .term-en { font-size: 12px; color: var(--accent); font-family: ui-monospace, Menlo, monospace; }
+  .term-desc { font-size: 13px; color: var(--text-soft); line-height: 1.6; flex: 1; }
+
+  .source-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .source-list a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13.5px;
+  }
+  .source-list a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Quiz */
+  .quiz-item {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .quiz-q {
+    font-size: 14.5px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    line-height: 1.6;
+  }
+  .quiz-input {
+    width: 100%;
+    min-height: 76px;
+    resize: vertical;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .quiz-input:focus { outline: none; border-color: var(--accent); }
+  .quiz-answer-box {
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 9px;
+    background: var(--card-bg);
+    border: 1px dashed var(--accent-border);
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--text-soft);
+    display: none;
+  }
+  .quiz-answer-box.visible { display: block; }
+  .self-grade {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .grade-btn {
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .grade-btn.active-ok { background: var(--green-soft); color: var(--green); border-color: var(--green); }
+  .grade-btn.active-mid { background: var(--amber-soft); color: var(--amber); border-color: var(--amber); }
+  .grade-btn.active-hard { background: var(--red-soft); color: var(--red); border-color: var(--red); }
+
+  .quiz-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .toast {
+    font-size: 12.5px;
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 8px;
+  }
+
+  /* Native Dialog */
+  dialog {
+    width: min(680px, 92vw);
+    max-height: 82vh;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--card-bg);
+    color: var(--text);
+    padding: 0;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  }
+  dialog::backdrop {
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+  }
+  .dialog-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .dialog-body {
+    padding: 18px 20px;
+    overflow-y: auto;
+    max-height: 64vh;
+    font-size: 13.5px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--text-soft);
+  }
+
+  @media (max-width: 900px) {
+    body { display: block; overflow: auto; }
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      transform: translateX(-100%);
+      transition: transform 0.2s ease;
+      box-shadow: 10px 0 30px rgba(0, 0, 0, 0.25);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .mobile-menu-btn { display: inline-flex; }
+    .main { height: auto; min-height: 100vh; overflow: visible; }
+    .reader-scroll { overflow: visible; padding: 18px 14px 60px; }
+    .hero-card, .prose-card, .section-card { padding: 20px 18px; }
+    .hero-title { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-row">
+        <h1>🧭 ZPD 每日认知拓展</h1>
+        <button class="btn mobile-menu-btn" id="closeSidebarBtn">✕</button>
+      </div>
+      <p class="brand-sub" id="updatedAtText">本地记忆闭环 · 每天 07:30 自动生长</p>
+      <div class="stats-row">
+        <span class="pill accent" id="levelPill">ZPD 水位：2 / 5</span>
+        <span class="pill" id="countPill">已归档 0 期</span>
+      </div>
+    </div>
+
+    <div class="filters">
+      <input type="search" id="searchInput" class="search-input" placeholder="搜索历史文章、领域或专业术语…" />
+      <div class="domain-chips" id="domainChips"></div>
+    </div>
+
+    <nav class="archive-list" id="archiveList" aria-label="历史期次"></nav>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="btn mobile-menu-btn" id="openSidebarBtn">☰ 历史目录</button>
+        <span id="topbarBreadcrumb" style="font-size:13px;color:var(--muted);font-weight:600"></span>
+      </div>
+      <div class="topbar-right">
+        <button class="btn" id="jumpQuizBtn">📝 检验三题</button>
+        <button class="btn" id="profileModalBtn">🧠 画像与日志</button>
+        <button class="btn" id="themeBtn">🌓 主题</button>
+      </div>
+    </header>
+
+    <div class="reader-scroll" id="readerScroll">
+      <div class="article-shell" id="articleContainer"></div>
+    </div>
+  </main>
+
+  <dialog id="profileDialog">
+    <div class="dialog-head">
+      <strong>🧠 本地认知画像与校准日志</strong>
+      <button class="btn" id="closeDialogBtn">关闭</button>
+    </div>
+    <div class="dialog-body" id="profileDialogBody"></div>
+  </dialog>
+
+  <script src="./data.js"></script>
+  <script>
+  (() => {
+    const data = window.ZPD_DATA || { generatedAt: '', profile: { level: '2 / 5', raw: '' }, articles: [] };
+    const articles = data.articles || [];
+    const STORAGE_KEY = 'zpd_daily_quiz_state_v1';
+    const THEME_KEY = 'zpd_daily_theme_v1';
+
+    let activeDomain = '全部';
+    let searchQuery = '';
+    let selectedId = (location.hash && location.hash.slice(1)) || (articles[0] && articles[0].id) || null;
+    if (selectedId && !articles.some(a => a.id === selectedId)) {
+      selectedId = articles[0] ? articles[0].id : null;
+    }
+
+    function loadQuizState() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+      catch { return {}; }
+    }
+    function saveQuizState(st) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+    }
+    let quizState = loadQuizState();
+
+    // Theme
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const curr = document.documentElement.dataset.theme;
+      const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
+      const next = curr ? (curr === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(THEME_KEY, next);
+    });
+
+    // Mobile sidebar
+    const sidebar = document.getElementById('sidebar');
+    document.getElementById('openSidebarBtn').addEventListener('click', () => sidebar.classList.add('open'));
+    document.getElementById('closeSidebarBtn').addEventListener('click', () => sidebar.classList.remove('open'));
+
+    // Profile dialog (light dismiss)
+    const dialog = document.getElementById('profileDialog');
+    document.getElementById('profileModalBtn').addEventListener('click', () => {
+      document.getElementById('profileDialogBody').textContent =
+        (data.profile?.raw || '') + '\n\n==============================\n\n' + (data.feedbackRaw || '');
+      dialog.showModal();
+    });
+    document.getElementById('closeDialogBtn').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+
+    document.getElementById('jumpQuizBtn').addEventListener('click', () => {
+      const el = document.getElementById('quiz-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // Header stats
+    document.getElementById('levelPill').textContent = `ZPD 水位：${data.profile?.level || '2 / 5'}`;
+    document.getElementById('countPill').textContent = `已归档 ${articles.length} 期`;
+    if (data.generatedAt) {
+      document.getElementById('updatedAtText').textContent = `上次更新：${data.generatedAt}`;
+    }
+
+    // Domain chips
+    const domains = ['全部', ...Array.from(new Set(articles.map(a => a.domain).filter(Boolean)))];
+    function renderDomainChips() {
+      const wrap = document.getElementById('domainChips');
+      wrap.innerHTML = '';
+      domains.forEach(d => {
+        const btn = document.createElement('button');
+        btn.className = 'domain-chip' + (activeDomain === d ? ' active' : '');
+        btn.textContent = d;
+        btn.addEventListener('click', () => {
+          activeDomain = d;
+          renderDomainChips();
+          renderArchiveList();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderArchiveList();
+    });
+
+    function getArticleProgress(art) {
+      const st = quizState[art.id] || {};
+      const grades = st.grades || {};
+      const total = (art.quiz || []).length;
+      if (!total) return null;
+      const gradedCount = Object.keys(grades).length;
+      if (!gradedCount) return { label: '待作答', cls: '' };
+      const okCount = Object.values(grades).filter(v => v === 'ok').length;
+      return {
+        label: `自评 ${okCount}/${total}`,
+        cls: okCount === total ? 'green' : 'amber'
+      };
+    }
+
+    function filteredArticles() {
+      return articles.filter(a => {
+        if (activeDomain !== '全部' && a.domain !== activeDomain) return false;
+        if (!searchQuery) return true;
+        const hay = [
+          a.title, a.subtitle, a.domain, a.summary, a.date,
+          ...(a.terms || []).map(t => `${t.zh} ${t.en} ${t.desc}`),
+          a.bodyMarkdown
+        ].join(' ').toLowerCase();
+        return hay.includes(searchQuery);
+      });
+    }
+
+    function renderArchiveList() {
+      const list = document.getElementById('archiveList');
+      list.innerHTML = '';
+      const items = filteredArticles();
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'padding:24px 12px;text-align:center;color:var(--muted);font-size:13px;';
+        empty.textContent = '没有匹配的历史期次';
+        list.appendChild(empty);
+        return;
+      }
+      items.forEach(art => {
+        const btn = document.createElement('button');
+        btn.className = 'archive-item' + (art.id === selectedId ? ' active' : '');
+        const prog = getArticleProgress(art);
+
+        const meta = document.createElement('div');
+        meta.className = 'item-meta';
+        meta.innerHTML = `<span>Day ${String(art.day).padStart(2, '0')} · ${escapeHtml(art.date)}</span><span>Lv.${escapeHtml(String(art.difficulty))}</span>`;
+
+        const title = document.createElement('div');
+        title.className = 'item-title';
+        title.textContent = art.title;
+
+        const tags = document.createElement('div');
+        tags.className = 'item-tags';
+        const dTag = document.createElement('span');
+        dTag.className = 'pill';
+        dTag.textContent = art.domain;
+        tags.appendChild(dTag);
+        if (prog) {
+          const pTag = document.createElement('span');
+          pTag.className = 'pill ' + prog.cls;
+          pTag.textContent = prog.label;
+          tags.appendChild(pTag);
+        }
+
+        btn.append(meta, title, tags);
+        btn.addEventListener('click', () => {
+          selectedId = art.id;
+          history.replaceState(null, '', '#' + art.id);
+          sidebar.classList.remove('open');
+          renderArchiveList();
+          renderArticle();
+          document.getElementById('readerScroll').scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function formatInline(text) {
+      let safe = escapeHtml(text);
+      safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
+      safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      safe = safe.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      return safe;
+    }
+
+    function renderMarkdown(md) {
+      const lines = (md || '').split('\n');
+      let html = '';
+      let inList = false;
+      const closeList = () => { if (inList) { html += '</ul>'; inList = false; } };
+
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) { closeList(); continue; }
+        if (line.startsWith('### ')) {
+          closeList();
+          html += `<h3>${formatInline(line.slice(4))}</h3>`;
+        } else if (line.startsWith('## ')) {
+          closeList();
+          html += `<h2>${formatInline(line.slice(3))}</h2>`;
+        } else if (line.startsWith('> ')) {
+          closeList();
+          html += `<blockquote>${formatInline(line.slice(2))}</blockquote>`;
+        } else if (line.startsWith('- ') || line.startsWith('* ')) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += `<li>${formatInline(line.slice(2))}</li>`;
+        } else {
+          closeList();
+          html += `<p>${formatInline(line)}</p>`;
+        }
+      }
+      closeList();
+      return html;
+    }
+
+    function renderArticle() {
+      const container = document.getElementById('articleContainer');
+      const art = articles.find(a => a.id === selectedId);
+      if (!art) {
+        container.innerHTML = '<div class="hero-card"><h2>还没有归档的文章</h2><p>等待每日 07:30 定时任务写入第一篇文章后刷新即可查看。</p></div>';
+        return;
+      }
+
+      document.getElementById('topbarBreadcrumb').textContent = `Day ${String(art.day).padStart(2, '0')} · ${art.date} · ${art.domain}`;
+      container.innerHTML = '';
+
+      // 1. Hero
+      const hero = document.createElement('section');
+      hero.className = 'hero-card';
+      hero.innerHTML = `
+        <div class="hero-badges">
+          <span class="pill accent">Day ${String(art.day).padStart(2, '0')}</span>
+          <span class="pill">${escapeHtml(art.date)}</span>
+          <span class="pill">${escapeHtml(art.domain)}</span>
+          <span class="pill">ZPD 难度 ${escapeHtml(String(art.difficulty))} / 5</span>
+          <span class="pill">约 ${escapeHtml(String(art.readingMinutes || 6))} 分钟</span>
+        </div>
+        <h2 class="hero-title">${escapeHtml(art.title)}</h2>
+        ${art.subtitle ? `<p class="hero-subtitle">${escapeHtml(art.subtitle)}</p>` : ''}
+        ${art.summary ? `<div class="hero-summary">${escapeHtml(art.summary)}</div>` : ''}
+      `;
+      container.appendChild(hero);
+
+      // 2. Interactive Lab (sandboxed iframe srcdoc)
+      if (art.interactiveHtml) {
+        const lab = document.createElement('section');
+        lab.className = 'lab-card';
+        const baseH = art.interactiveHeight || 540;
+        lab.innerHTML = `
+          <div class="lab-header">
+            <div class="lab-title">🧪 ${escapeHtml(art.interactiveTitle || '互动实验舱')}</div>
+            <div style="display:flex;gap:8px">
+              <button class="btn" id="expandLabBtn">↕ 加高视图</button>
+              <button class="btn" id="reloadLabBtn">↻ 重置实验</button>
+            </div>
+          </div>
+        `;
+        const iframe = document.createElement('iframe');
+        iframe.className = 'lab-iframe';
+        iframe.setAttribute('sandbox', 'allow-scripts');
+        iframe.style.height = baseH + 'px';
+        iframe.srcdoc = art.interactiveHtml;
+        lab.appendChild(iframe);
+        container.appendChild(lab);
+
+        let expanded = false;
+        lab.querySelector('#expandLabBtn').addEventListener('click', e => {
+          expanded = !expanded;
+          iframe.style.height = (expanded ? baseH + 220 : baseH) + 'px';
+          e.target.textContent = expanded ? '↕ 恢复高度' : '↕ 加高视图';
+        });
+        lab.querySelector('#reloadLabBtn').addEventListener('click', () => {
+          iframe.srcdoc = art.interactiveHtml;
+        });
+      }
+
+      // 3. Prose
+      const proseCard = document.createElement('article');
+      proseCard.className = 'prose-card';
+      const prose = document.createElement('div');
+      prose.className = 'prose';
+      prose.innerHTML = renderMarkdown(art.bodyMarkdown);
+      proseCard.appendChild(prose);
+      container.appendChild(proseCard);
+
+      // 4. Terms
+      if (art.terms && art.terms.length) {
+        const termsCard = document.createElement('section');
+        termsCard.className = 'section-card';
+        termsCard.innerHTML = '<h3 class="section-heading">🔑 本期专业术语锚点（点按钮一键复制追问词）</h3>';
+        const grid = document.createElement('div');
+        grid.className = 'terms-grid';
+        art.terms.forEach(t => {
+          const box = document.createElement('div');
+          box.className = 'term-box';
+          box.innerHTML = `
+            <div class="term-zh">${escapeHtml(t.zh)}</div>
+            <div class="term-en">${escapeHtml(t.en || '')}</div>
+            <div class="term-desc">${escapeHtml(t.desc)}</div>
+          `;
+          const copyBtn = document.createElement('button');
+          copyBtn.className = 'btn';
+          copyBtn.style.alignSelf = 'flex-start';
+          copyBtn.textContent = '复制追问词';
+          copyBtn.addEventListener('click', () => {
+            const prompt = `我在《${art.title}》里学到了「${t.zh}（${t.en}）」，请结合具体例子再帮我往深一层讲讲它的边界和反直觉应用。`;
+            navigator.clipboard?.writeText(prompt);
+            copyBtn.textContent = '✓ 已复制';
+            setTimeout(() => (copyBtn.textContent = '复制追问词'), 1500);
+          });
+          box.appendChild(copyBtn);
+          grid.appendChild(box);
+        });
+        termsCard.appendChild(grid);
+        container.appendChild(termsCard);
+      }
+
+      // 5. Sources
+      if (art.sources && art.sources.length) {
+        const srcCard = document.createElement('section');
+        srcCard.className = 'section-card';
+        srcCard.innerHTML = '<h3 class="section-heading">📚 真实核实参考来源</h3>';
+        const ul = document.createElement('ul');
+        ul.className = 'source-list';
+        art.sources.forEach(s => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = s.url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.innerHTML = `<span>${escapeHtml(s.title)}</span><span style="color:var(--accent);flex-shrink:0">↗</span>`;
+          li.appendChild(a);
+          ul.appendChild(li);
+        });
+        srcCard.appendChild(ul);
+        container.appendChild(srcCard);
+      }
+
+      // 6. Quiz + Feedback Loop
+      if (art.quiz && art.quiz.length) {
+        const qCard = document.createElement('section');
+        qCard.className = 'section-card';
+        qCard.id = 'quiz-section';
+        qCard.innerHTML = `
+          <h3 class="section-heading">
+            <span>📝 检验三题（闭环自测与难度校准）</span>
+            <span style="font-size:12px;color:var(--muted);font-weight:500">答案自动保存在当前浏览器</span>
+          </h3>
+        `;
+
+        const saved = quizState[art.id] || { answers: {}, grades: {}, revealed: false };
+
+        art.quiz.forEach((q, idx) => {
+          const item = document.createElement('div');
+          item.className = 'quiz-item';
+
+          const qTitle = document.createElement('p');
+          qTitle.className = 'quiz-q';
+          qTitle.textContent = `${idx + 1}. ${q.question}`;
+
+          const input = document.createElement('textarea');
+          input.className = 'quiz-input';
+          input.placeholder = '写下你的理解（哪怕不确定或卡壳也可以直接写出来）…';
+          input.value = (saved.answers && saved.answers[q.id]) || '';
+          input.addEventListener('input', () => {
+            if (!quizState[art.id]) quizState[art.id] = { answers: {}, grades: {}, revealed: false };
+            quizState[art.id].answers[q.id] = input.value;
+            saveQuizState(quizState);
+          });
+
+          const ansBox = document.createElement('div');
+          ansBox.className = 'quiz-answer-box' + (saved.revealed ? ' visible' : '');
+          ansBox.innerHTML = `<strong>参考核心要点：</strong>${escapeHtml(q.answer)}`;
+
+          const gradeRow = document.createElement('div');
+          gradeRow.className = 'self-grade';
+          const opts = [
+            { key: 'ok', label: '✅ 答对了', cls: 'active-ok' },
+            { key: 'mid', label: '🟡 部分理解', cls: 'active-mid' },
+            { key: 'hard', label: '🔴 卡壳了', cls: 'active-hard' }
+          ];
+          const updateGradeBtns = () => {
+            const cur = quizState[art.id]?.grades?.[q.id];
+            gradeRow.querySelectorAll('button').forEach(b => {
+              b.className = 'grade-btn' + (cur === b.dataset.g ? ' ' + b.dataset.cls : '');
+            });
+          };
+          opts.forEach(o => {
+            const b = document.createElement('button');
+            b.className = 'grade-btn';
+            b.dataset.g = o.key;
+            b.dataset.cls = o.cls;
+            b.textContent = o.label;
+            b.addEventListener('click', () => {
+              if (!quizState[art.id]) quizState[art.id] = { answers: {}, grades: {}, revealed: false };
+              quizState[art.id].grades[q.id] = o.key;
+              saveQuizState(quizState);
+              updateGradeBtns();
+              renderArchiveList();
+            });
+            gradeRow.appendChild(b);
+          });
+          updateGradeBtns();
+          ansBox.appendChild(gradeRow);
+
+          item.append(qTitle, input, ansBox);
+          qCard.appendChild(item);
+        });
+
+        const actions = document.createElement('div');
+        actions.className = 'quiz-actions';
+
+        const revealBtn = document.createElement('button');
+        revealBtn.className = 'btn primary';
+        revealBtn.textContent = saved.revealed ? '隐藏参考要点' : '核对参考要点并自评';
+        revealBtn.addEventListener('click', () => {
+          if (!quizState[art.id]) quizState[art.id] = { answers: {}, grades: {}, revealed: false };
+          quizState[art.id].revealed = !quizState[art.id].revealed;
+          saveQuizState(quizState);
+          const show = quizState[art.id].revealed;
+          qCard.querySelectorAll('.quiz-answer-box').forEach(el => el.classList.toggle('visible', show));
+          revealBtn.textContent = show ? '隐藏参考要点' : '核对参考要点并自评';
+        });
+
+        const copyFeedbackBtn = document.createElement('button');
+        copyFeedbackBtn.className = 'btn';
+        copyFeedbackBtn.textContent = '📋 一键复制答题反馈给 AI（同步校准本地难度）';
+
+        const toast = document.createElement('span');
+        toast.className = 'toast';
+
+        copyFeedbackBtn.addEventListener('click', () => {
+          const st = quizState[art.id] || { answers: {}, grades: {} };
+          const mapLabel = { ok: '答对', mid: '部分理解', hard: '卡壳' };
+          const lines = [
+            `请帮我批改并更新 ZPD 本地记忆闭环（${art.date}《${art.title}》）：`,
+            ...art.quiz.map((q, i) => {
+              const ans = (st.answers?.[q.id] || '（未填）').trim();
+              const g = mapLabel[st.grades?.[q.id]] || '未自评';
+              return `第${i + 1}题【${g}】：${ans}`;
+            })
+          ];
+          navigator.clipboard?.writeText(lines.join('\n'));
+          toast.textContent = '✓ 已复制！直接粘贴到 Antigravity 对话即可更新本地校准记录';
+          setTimeout(() => (toast.textContent = ''), 4000);
+        });
+
+        actions.append(revealBtn, copyFeedbackBtn, toast);
+        qCard.appendChild(actions);
+        container.appendChild(qCard);
+      }
+
+      // 7. Prev / Next pager
+      const idx = articles.findIndex(a => a.id === art.id);
+      const pager = document.createElement('div');
+      pager.className = 'pager';
+      const newer = idx > 0 ? articles[idx - 1] : null;
+      const older = idx < articles.length - 1 ? articles[idx + 1] : null;
+
+      if (older) {
+        const b = document.createElement('button');
+        b.className = 'btn';
+        b.textContent = `← 上一期：${older.date} ${older.title.slice(0, 18)}…`;
+        b.addEventListener('click', () => {
+          selectedId = older.id;
+          history.replaceState(null, '', '#' + older.id);
+          renderArchiveList();
+          renderArticle();
+          document.getElementById('readerScroll').scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        pager.appendChild(b);
+      } else {
+        pager.appendChild(document.createElement('span'));
+      }
+
+      if (newer) {
+        const b = document.createElement('button');
+        b.className = 'btn';
+        b.textContent = `下一期：${newer.date} ${newer.title.slice(0, 18)}… →`;
+        b.addEventListener('click', () => {
+          selectedId = newer.id;
+          history.replaceState(null, '', '#' + newer.id);
+          renderArchiveList();
+          renderArticle();
+          document.getElementById('readerScroll').scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        pager.appendChild(b);
+      }
+      container.appendChild(pager);
+    }
+
+    renderDomainChips();
+    renderArchiveList();
+    renderArticle();
+  })();
+  </script>
+</body>
+</html>
